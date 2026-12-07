@@ -2,33 +2,6 @@
 
 This standalone package contains SPLoRA organized in the learner → network → attention layout used by [LoDA](https://github.com/HHHLF/LoDA_ICML2026). SPLoRA uses one LoRA adapter per task and divides its rank dimensions into stable and plastic subspaces.
 
-## Method
-
-The implementation accumulates uncentered feature second moments:
-
-$$
-C_t=\mathbb E[x_tx_t^\top],\qquad H_{t-1}=\sum_{k<t}C_k.
-$$
-
-The stable basis is selected from the joint covariance:
-
-$$
-Q_S=\operatorname{TopEig}_{r_S}(H_{t-1}+C_t).
-$$
-
-For later tasks, the plastic basis uses a Cholesky-whitened current covariance:
-
-$$
-H_{t-1}+\varepsilon I=LL^\top,
-$$
-
-$$
-Q_P=\operatorname{orth}\left[(I-Q_SQ_S^\top)L^{-\top}\operatorname{TopEig}_{r_P}(L^{-1}C_tL^{-\top})\right].
-$$
-
-The adapter is initialized with $A=[Q_S^\top;Q_P^\top]/\sqrt{3}$ and zero $B$, so the initial output perturbation is zero. Stable columns are merged with an energy-aware coefficient; plastic columns are merged directly.
-
-SPLoRA builds on the covariance-aware stable/plastic protocol used by dLoRA, but replaces dLoRA's two independent adapters with one rank-partitioned adapter, adds adaptive stable-rank selection, and applies column-wise energy-aware merging. Cite upstream work and check its license when publishing derived code.
 
 ## Dataset preparation
 
